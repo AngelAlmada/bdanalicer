@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Visualizador de Esquemas de Base de Datos</title>
+    <link rel="stylesheet" href="styles/main.css" />
+    <link rel="stylesheet" href="styles/components.css" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <div class="container">
+      <header class="header">
+        <div class="logo-container">
+          <i class="fas fa-database logo-icon"></i>
+          <h1 class="title">Visualizador de Esquemas DB</h1>
+        </div>
+        <p class="subtitle">
+          Sube archivos JSON, CSV o SQL para visualizar la estructura de tu base
+          de datos
+        </p>
+      </header>
+
+      <main class="main-content">
+        <section class="upload-section">
+          <div class="upload-area" id="uploadArea">
+            <i class="fas fa-cloud-upload-alt upload-icon"></i>
+            <h2 class="upload-title">Sube tu archivo de base de datos</h2>
+            <p class="upload-description">
+              Formatos soportados: JSON, CSV, SQL (PostgreSQL 17+)
+            </p>
+
+            <div class="file-input-container">
+              <input type="file" id="fileInput" accept=".json,.csv,.sql,.txt" />
+              <label for="fileInput" class="file-input-label">
+                <i class="fas fa-folder-open"></i> Explorar archivos
+              </label>
+              <span class="file-name" id="fileName"
+                >No se ha seleccionado ningún archivo</span
+              >
+            </div>
+
+            <div class="format-buttons">
+              <button class="format-btn active" data-format="auto">
+                <i class="fas fa-magic"></i> Detectar automáticamente
+              </button>
+              <button class="format-btn" data-format="json">
+                <i class="fas fa-code"></i> JSON
+              </button>
+              <button class="format-btn" data-format="csv">
+                <i class="fas fa-table"></i> CSV
+              </button>
+              <button class="format-btn" data-format="sql">
+                <i class="fas fa-database"></i> SQL
+              </button>
+            </div>
+          </div>
+
+          <div class="upload-info">
+            <div class="info-card">
+              <i class="fas fa-info-circle info-icon"></i>
+              <h3>Características</h3>
+              <ul>
+                <li>Visualización interactiva de tablas y relaciones</li>
+                <li>Detección automática de claves primarias y foráneas</li>
+                <li>Identificación de enums y tipos personalizados</li>
+                <li>Soporte para PostgreSQL 17+</li>
+                <li>Comentarios automáticos sobre la estructura</li>
+                <li>Análisis avanzado con Inteligencia Artificial</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section class="visualization-section hidden" id="visualizationSection">
+          <div class="section-header">
+            <h2>
+              <i class="fas fa-project-diagram"></i> Visualización del Esquema
+            </h2>
+            <div class="actions">
+              <!-- <button id="aiConfigBtn" class="action-btn ai">
+                <i class="fas fa-robot"></i> Configurar IA
+              </button> -->
+              <!-- <button id="quickAnalysisBtn" class="action-btn">
+                <i class="fas fa-brain"></i> Analizar con IA
+              </button> -->
+              <button id="exportBtn" class="action-btn">
+                <i class="fas fa-download"></i> Exportar
+              </button>
+              <button id="resetBtn" class="action-btn reset">
+                <i class="fas fa-redo"></i> Nuevo archivo
+              </button>
+            </div>
+          </div>
+
+          <div class="visualization-container">
+            <div class="sidebar">
+              <div class="sidebar-section">
+                <h3><i class="fas fa-list"></i> Tablas encontradas</h3>
+                <div class="tables-list" id="tablesList">
+                  <!-- Las tablas se cargarán aquí dinámicamente -->
+                </div>
+              </div>
+
+              <div class="sidebar-section">
+                <h3><i class="fas fa-link"></i> Relaciones</h3>
+                <div class="relationships-list" id="relationshipsList">
+                  <!-- Las relaciones se cargarán aquí dinámicamente -->
+                </div>
+              </div>
+
+              <div class="sidebar-section">
+                <h3><i class="fas fa-cubes"></i> Enums/Tipos</h3>
+                <div class="enums-list" id="enumsList">
+                  <!-- Los enums se cargarán aquí dinámicamente -->
+                </div>
+              </div>
+            </div>
+
+            <div class="main-visualization">
+              <div class="canvas-container">
+                <canvas id="schemaCanvas" width="800" height="600"></canvas>
+                <div class="canvas-controls">
+                  <button id="zoomInBtn" class="canvas-btn">
+                    <i class="fas fa-search-plus"></i>
+                  </button>
+                  <button id="zoomOutBtn" class="canvas-btn">
+                    <i class="fas fa-search-minus"></i>
+                  </button>
+                  <button id="centerBtn" class="canvas-btn">
+                    <i class="fas fa-crosshairs"></i>
+                  </button>
+                  <button id="autoLayoutBtn" class="canvas-btn">
+                    <i class="fas fa-sitemap"></i>
+                  </button>
+                </div>
+              </div>
+
+              <div class="details-panel">
+                <h3>
+                  <i class="fas fa-info-circle"></i> Detalles del elemento
+                  seleccionado
+                </h3>
+                <div class="details-content" id="detailsContent">
+                  <p class="no-selection">
+                    Selecciona una tabla, relación o enum para ver los detalles
+                  </p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="analysis-section">
+            <h3><i class="fas fa-comment-alt"></i> Análisis Automático</h3>
+            <div class="analysis-content" id="analysisContent">
+              <!-- Los comentarios automáticos se mostrarán aquí -->
+            </div>
+          </div>
+        </section>
+
+        <!-- Sección de resultados de IA (FUERA de visualization-section) -->
+        <section class="ai-analysis-section hidden" id="aiAnalysisSection">
+          <div class="section-header">
+            <h2>
+              <i class="fas fa-robot"></i> Análisis de Inteligencia Artificial
+            </h2>
+            <div class="actions">
+              <button id="exportAnalysisBtn" class="action-btn">
+                <i class="fas fa-download"></i> Exportar
+              </button>
+              <button id="newAnalysisBtn" class="action-btn">
+                <i class="fas fa-sync"></i> Nuevo Análisis
+              </button>
+              <button id="closeAnalysisBtn" class="action-btn reset">
+                <i class="fas fa-times"></i> Cerrar
+              </button>
+            </div>
+          </div>
+
+          <div class="ai-analysis-content" id="aiAnalysisContent">
+            <div class="loading-analysis hidden" id="aiLoading">
+              <i class="fas fa-spinner fa-spin"></i>
+              <p>Analizando esquema con IA...</p>
+              <p class="loading-subtext">Esto puede tomar unos segundos</p>
+            </div>
+
+            <div class="ai-results" id="aiResults">
+              <!-- Los resultados del análisis se mostrarán aquí -->
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="footer">
+        <p>
+          Visualizador de Esquemas DB &copy; 2023 | Soporta PostgreSQL 17+ |
+          JSON, CSV, SQL | Con Inteligencia Artificial
+        </p>
+      </footer>
+    </div>
+
+    <!-- Modal para detalles -->
+    <div class="modal hidden" id="detailsModal">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h2 id="modalTitle">Detalles</h2>
+          <button class="close-modal" id="closeModal">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+          <!-- Contenido del modal -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal para configuración de IA -->
+    <div class="modal hidden" id="aiConfigModal">
+      <div class="modal-content" style="max-width: 500px">
+        <div class="modal-header">
+          <h2>
+            <i class="fas fa-robot"></i> Configuración de Análisis con IA
+          </h2>
+          <button class="close-modal" id="closeAIConfig">&times;</button>
+        </div>
+        <div class="modal-body">
+          <div class="ai-config-section">
+            <h3>Configurar OpenAI API</h3>
+            <p>
+              Para usar análisis avanzado con IA, necesitas una API key de
+              OpenAI.
+            </p>
+
+            <div class="api-key-input">
+              <label for="apiKeyInput">
+                <i class="fas fa-key"></i> API Key de OpenAI:
+              </label>
+              <input
+                type="password"
+                id="apiKeyInput"
+                placeholder="sk-..."
+                class="api-key-field"
+              />
+              <button id="saveApiKey" class="action-btn">
+                <i class="fas fa-save"></i> Guardar
+              </button>
+            </div>
+
+            <div class="ai-info">
+              <h4><i class="fas fa-info-circle"></i> Información:</h4>
+              <ul>
+                <li>La API key se guarda solo en tu navegador</li>
+                <li>Se usará GPT-3.5 Turbo o GPT-4 si está disponible</li>
+                <li>Cada análisis consume tokens de tu cuenta</li>
+                <li>
+                  Puedes obtener una key en
+                  <a href="https://platform.openai.com/api-keys" target="_blank"
+                    >platform.openai.com</a
+                  >
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="ai-config-section">
+            <h3>Análisis Automático</h3>
+            <p>Sin API key, el sistema hará un análisis básico automático.</p>
+            <button
+              id="runAnalysis"
+              class="action-btn"
+              style="width: 100%; margin-top: 15px"
+            >
+              <i class="fas fa-brain"></i> Ejecutar Análisis Completo
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scripts -->
+    <script src="scripts/parser.js"></script>
+    <script src="scripts/visualizer.js"></script>
+    <script src="scripts/ai-analyzer.js"></script>
+    <script src="scripts/main.js"></script>
+  </body>
+</html>
